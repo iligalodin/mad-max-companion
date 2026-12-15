@@ -85,31 +85,29 @@ web_assets/
 
 The navigation graph, POIs, localized game text, and Legend definitions are read from the installed game archives separately. `web_assets/` is deliberately ignored by Git.
 
-### 3. Start the dashboard
+### 3. Start the dashboard with Mad Max
 
-On the main machine, the recommended setup is the per-user `systemd` service. It starts automatically when your desktop session starts and restarts the dashboard if it exits:
+The repository includes `launch_mad_max.sh`, which starts the dashboard and then launches Mad Max. Configure Steam:
 
-```sh
-systemctl --user enable --now mad-max-companion.service
-```
+1. Open **Mad Max → Properties → General → Launch Options**.
+2. Set:
 
-Start Mad Max and load your save, then open the dashboard:
+   ```text
+   /home/deck/Documents/Sessions/madmax/launch_mad_max.sh %command%
+   ```
+
+3. Start Mad Max from Steam.
+If you already use the native GPS bridge, use this combined launch option instead:
 
 ```text
-http://127.0.0.1:8787
+WINEDLLOVERRIDES="dinput8=n,b" /home/deck/Documents/Sessions/madmax/launch_mad_max.sh %command%
 ```
 
-From a phone connected to the same trusted network, use `http://<host-lan-ip>:8787`.
+The dashboard starts in the background only when Steam launches the game. Open `http://127.0.0.1:8787` on the host, or `http://<host-lan-ip>:8787` on a phone connected to the same trusted network.
 
-To check or control the service:
+The launcher writes its log to `~/.local/state/mad-max-companion/dashboard.log`. If the dashboard is already running, it reuses that process instead of starting a duplicate.
 
-```sh
-systemctl --user status mad-max-companion.service
-systemctl --user restart mad-max-companion.service
-systemctl --user stop mad-max-companion.service
-```
-
-For a one-off manual launch instead:
+To start it manually without launching Mad Max:
 
 ```sh
 python3 scrap_dashboard.py "$GAME_DIR" "$SAVE_FILE" --host 0.0.0.0 --port 8787
