@@ -49,40 +49,40 @@ class LivePosition:
     def current(self):
         with self.lock:
             if not self.supported:
-                raise ValueError('Live-positie niet beschikbaar voor deze gameversie')
+                raise ValueError('Live position unavailable for this game version')
             if self.process is None:
                 self._find_process()
             if self.process is None:
-                raise ValueError('Mad Max draait niet')
+                raise ValueError('Mad Max is not running')
             process, base = self.process
             try:
                 if (process / 'comm').read_text().strip() != 'MadMax.exe':
-                    raise ValueError('Spelproces gewijzigd')
+                    raise ValueError('Game process changed')
                 fd = os.open(process / 'mem', os.O_RDONLY)
                 try:
                     def read(address, size):
                         data = os.pread(fd, size, address)
                         if len(data) != size:
-                            raise ValueError('Live-geheugen niet beschikbaar')
+                            raise ValueError('Live memory unavailable')
                         return data
 
                     def pointer(address):
                         value = struct.unpack('<Q', read(address, 8))[0]
                         if not value:
-                            raise ValueError('Speler nog niet geladen')
+                            raise ValueError('Player not loaded yet')
                         return value
 
                     if read(base + self.GETTER_RVA, len(self.GETTER_BYTES)) != self.GETTER_BYTES:
-                        raise ValueError('Live-positiecode nog niet beschikbaar')
+                        raise ValueError('Live position code not available yet')
                     world = pointer(base + self.WORLD_RVA)
                     controller = pointer(world + 0x37A8)
                     player = pointer(controller + 0x20)
                     transform = struct.unpack('<16f', read(player + 0x1D8, 64))
                     x, y, z = transform[12:15]
                     if pointer(controller + 0x20) != player:
-                        raise ValueError('Speler wisselt; volgende meting afwachten')
+                        raise ValueError('Player is changing; waiting for the next sample')
                     if not all(math.isfinite(value) for value in (x, y, z)) or not (-16384 <= x <= 16384 and -16384 <= z <= 16384 and -5000 <= y <= 10000):
-                        raise ValueError('Live-positie buiten kaartbereik')
+                        raise ValueError('Live position outside map bounds')
                     # The player faces local -Z; observed forward travel aligns with this axis.
                     forward_x, forward_z = -transform[8], -transform[10]
                     heading = None

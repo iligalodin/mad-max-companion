@@ -33,17 +33,17 @@ _SIGNATURES = (
 
 def _registry_projection(data, expected_ids):
     if len(data) != len(expected_ids) * _STRIDE:
-        raise ValueError("Onvolledige native locatiegegevens")
+        raise ValueError("Incomplete native location data")
     records = {}
     for offset in range(0, len(data), _STRIDE):
         identity = struct.unpack_from("<Q", data, offset + 0x20)[0]
         if identity in records:
-            raise ValueError("Native locatielijst wisselt van toestand")
+            raise ValueError("Native location registry is changing")
         records[identity] = (data[offset + 0x1C] & 0xC1, data[offset + 0x1E] & 1,
                              data[offset + 0x60], struct.unpack_from("<i", data, offset + 0xC4)[0],
                              data[offset + 0xC8], data[offset + 0xC9] & 2)
     if records.keys() != expected_ids:
-        raise ValueError("Native locatielijst nog niet volledig geladen")
+        raise ValueError("Native location registry not fully loaded yet")
     return records
 
 
@@ -64,7 +64,7 @@ def _eligible(records, renderable_ids, scavenging_ids):
 
 def _process_start(process):
     if (process / "comm").read_text().strip() != "MadMax.exe":
-        raise ValueError("Spelproces gewijzigd")
+        raise ValueError("Game process changed")
     return (process / "stat").read_text().rsplit(")", 1)[1].split()[19]
 
 
@@ -94,7 +94,7 @@ class LiveMapVisibility:
             self.live_position.current()
             target = self.live_position.process
             if target is None:
-                raise ValueError("Spelproces gewijzigd; volgende meting afwachten")
+                raise ValueError("Game process changed; waiting for the next sample")
             process, base = target
             process_start = _process_start(process)
             identity = (process, base, process_start)
@@ -104,30 +104,30 @@ class LiveMapVisibility:
             try:
                 def read(address, size):
                     if not 0x10000 <= address < 0x800000000000 or address + size >= 0x800000000000:
-                        raise ValueError("Ongeldig native locatieadres")
+                        raise ValueError("Invalid native location address")
                     data = os.pread(fd, size, address)
                     if len(data) != size:
-                        raise ValueError("Native kaartgeheugen niet beschikbaar")
+                        raise ValueError("Native map memory unavailable")
                     return data
 
                 def snapshot():
                     if read(base + 0x29F7FEB, 4) != bytes.fromhex("a16994da"):
-                        raise ValueError("Native kaartstatus nog niet beschikbaar")
+                        raise ValueError("Native map state not available yet")
                     manager_bytes = read(base + _MANAGER_RVA, 8)
                     manager = struct.unpack("<Q", manager_bytes)[0]
                     header = read(manager, 12)
                     array, count = struct.unpack("<QI", header)
                     if count != len(self.expected_ids) or not 0 < count <= 4096:
-                        raise ValueError("Native locatielijst nog niet volledig geladen")
+                        raise ValueError("Native location registry not fully loaded yet")
                     records = _registry_projection(read(array, count * _STRIDE), self.expected_ids)
                     if (read(manager, 12) != header or read(base + _MANAGER_RVA, 8) != manager_bytes
                             or read(base + 0x29F7FEB, 4) != bytes.fromhex("a16994da")):
-                        raise ValueError("Native locatielijst wordt bijgewerkt")
+                        raise ValueError("Native location registry is updating")
                     return manager_bytes, header, records
 
                 for rva, signature in _SIGNATURES:
                     if read(base + rva, len(signature)) != signature:
-                        raise ValueError("Native kaartcode niet beschikbaar voor deze gameversie")
+                        raise ValueError("Native map code unavailable for this game version")
                 settled = None
                 for _ in range(3):
                     first = snapshot()
@@ -137,7 +137,7 @@ class LiveMapVisibility:
                         settled = second[2]
                         break
                 if settled is None or _process_start(process) != process_start:
-                    raise ValueError("Spelwereld wisselt; volgende meting afwachten")
+                    raise ValueError("Game world is changing; waiting for the next sample")
                 visible, scavenging = _eligible(settled, self.renderable_ids, self.scavenging_ids)
                 result = {"visible_ids": [f"0x{value:016x}" for value in visible],
                           "scavenging_ids": [f"0x{value:016x}" for value in scavenging],

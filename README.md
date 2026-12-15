@@ -4,7 +4,7 @@ A local, phone-friendly companion map for **Mad Max**, built for Steam Deck and 
 
 ![Mad Max Companion in landscape mode, showing a scavenging route, the player's heading, and compact navigation controls](docs/images/companion-map.png)
 
-*Captured from the running companion. The interface currently uses Dutch labels; this documentation is in English.*
+*Captured from the running companion in landscape mode.*
 
 ## Features
 
@@ -123,15 +123,15 @@ The **IN GAME** button requests the selected waypoint. Optimizing a route, skipp
 
 | Interface label | Action |
 | --- | --- |
-| **Scrapronde** | Route through remaining loose scrap pickups. |
-| **Scavengingronde** | Independent route through active scavenging locations. |
-| **Eigen bestemming** | Navigate to a selected POI or custom map point. |
-| **Optimale route** | Explicitly optimize the active round using the road network. |
-| **STAP TERUG** | Undo the latest skip in the active round. |
-| **OVERSLAAN** | Skip the selected stop without marking it collected in the game. |
+| **Scrap round** | Route through remaining loose scrap pickups. |
+| **Scavenging round** | Independent route through active scavenging locations. |
+| **Custom destination** | Navigate to a selected POI or custom map point. |
+| **Optimize route** | Explicitly optimize the active round using the road network. |
+| **UNDO SKIP** | Undo the latest skip in the active round. |
+| **SKIP** | Skip the selected stop without marking it collected in the game. |
 | **IN GAME** | Send the selected destination to the native GPS bridge. |
-| **VOLG / VOLGT** | Resume following with the player's heading pointing up. |
-| **KAART** | Return to a north-up overview. |
+| **FOLLOW** | Resume following with the player's heading pointing up. |
+| **MAP** | Return to a north-up overview. |
 
 Tap the destination heading to expand or collapse its details. Touch panning pauses following; pinch and wheel gestures control zoom.
 
