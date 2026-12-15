@@ -1,0 +1,41 @@
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Credentials and machine-local configuration
+.env
+.env.*
+/waypoint-token*
+
+# Personal saves, route history, and exports
+/backups/
+*.sav
+/*-itinerary.json
+/*-skips.json
+/skipped-waypoints.json
+/scrap-route*.csv
+/ScrapRouteWaypoint*.txt
+/ScrapRouteWaypoint*.json
+
+# Extracted game assets and local screenshots
+/web_assets/
+/*.png
+*.dds
+*.ddsc
+*.bl
+*.tab
+
+# Compiled binaries and build caches
+*.dll
+*.exe
+*.o
+*.obj
+*.lib
+*.pdb
+.zig-cache/
+zig-out/
+
+# Local logs
+*.log
