@@ -87,13 +87,33 @@ The navigation graph, POIs, localized game text, and Legend definitions are read
 
 ### 3. Start the dashboard
 
-Start Mad Max and load your save, then run:
+On the main machine, the recommended setup is the per-user `systemd` service. It starts automatically when your desktop session starts and restarts the dashboard if it exits:
+
+```sh
+systemctl --user enable --now mad-max-companion.service
+```
+
+Start Mad Max and load your save, then open the dashboard:
+
+```text
+http://127.0.0.1:8787
+```
+
+From a phone connected to the same trusted network, use `http://<host-lan-ip>:8787`.
+
+To check or control the service:
+
+```sh
+systemctl --user status mad-max-companion.service
+systemctl --user restart mad-max-companion.service
+systemctl --user stop mad-max-companion.service
+```
+
+For a one-off manual launch instead:
 
 ```sh
 python3 scrap_dashboard.py "$GAME_DIR" "$SAVE_FILE" --host 0.0.0.0 --port 8787
 ```
-
-Open `http://127.0.0.1:8787` on the host, or `http://<host-lan-ip>:8787` on a phone connected to the same trusted network.
 
 **Trusted LAN only:** the server does not provide TLS or user authentication. Do not expose it directly to the internet or configure port forwarding. Use `--host 127.0.0.1` if you only need access from the host itself.
 
