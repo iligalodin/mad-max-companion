@@ -87,7 +87,7 @@ The navigation graph, POIs, localized game text, and Legend definitions are read
 
 ### 3. Start the dashboard with Mad Max
 
-The repository includes `launch_mad_max.sh`, which starts the dashboard and then launches Mad Max. Configure Steam:
+The repository includes `launch_mad_max.sh`, which opens a separate **MAD MAX Companion** console, displays the local IP address and port, starts the dashboard in that console, and then launches Mad Max. Configure Steam:
 
 1. Open **Mad Max → Properties → General → Launch Options**.
 2. Set:
@@ -97,20 +97,25 @@ The repository includes `launch_mad_max.sh`, which starts the dashboard and then
    ```
 
 3. Start Mad Max from Steam.
+
 If you already use the native GPS bridge, use this combined launch option instead:
 
 ```text
 WINEDLLOVERRIDES="dinput8=n,b" /home/deck/Documents/Sessions/madmax/launch_mad_max.sh %command%
 ```
 
-The dashboard starts in the background only when Steam launches the game. Open `http://127.0.0.1:8787` on the host, or `http://<host-lan-ip>:8787` on a phone connected to the same trusted network.
+The console shows:
 
-The launcher writes its log to `~/.local/state/mad-max-companion/dashboard.log`. If the dashboard is already running, it reuses that process instead of starting a duplicate.
+- Local URL: `http://127.0.0.1:8787`
+- Network URL, including the host's current LAN IP
+- Dashboard output and errors
+
+Keep the console open while using the companion. Closing it stops the webserver. Starting Mad Max again while that console is already open reuses the existing dashboard instead of opening a duplicate.
 
 To start it manually without launching Mad Max:
 
 ```sh
-python3 scrap_dashboard.py "$GAME_DIR" "$SAVE_FILE" --host 0.0.0.0 --port 8787
+/home/deck/Documents/Sessions/madmax/companion_console.sh
 ```
 
 **Trusted LAN only:** the server does not provide TLS or user authentication. Do not expose it directly to the internet or configure port forwarding. Use `--host 127.0.0.1` if you only need access from the host itself.
